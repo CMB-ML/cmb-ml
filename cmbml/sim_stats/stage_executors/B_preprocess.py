@@ -21,6 +21,7 @@ from cmbml.core.asset_handlers import (
 )
 from cmbml.utils.planck_instrument import make_instrument, Instrument
 from cmbml.utils.physics_units import convert_field_str_to_Unit
+from cmbml.utils.patch_healpix import ring_to_planar
 from cmbml.core.asset_select_features import FeatureAssetCollection
 
 
@@ -79,7 +80,7 @@ class PreprocessExecutor(BaseStageExecutor):
                 "Preprocessing currently supports temperature-only maps."
             )
 
-        if self.ordering not in ("RING", "NESTED"):
+        if self.ordering not in ("RING", "NESTED", "PLANAR"):
             raise ValueError(f"Unsupported ordering: {self.ordering}")
 
         if self.dtype not in (np.dtype("float32"), np.dtype("float64")):
@@ -248,5 +249,7 @@ def preprocess_map(map_data, dtype, ordering, units, nside):
 
     if ordering == "NESTED":
         m = hp.reorder(m, r2n=True)
+    elif ordering == "PLANAR":
+        m = ring_to_planar(m)
 
     return np.ascontiguousarray(m, dtype=dtype)

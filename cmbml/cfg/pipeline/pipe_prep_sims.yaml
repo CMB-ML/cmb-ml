@@ -39,7 +39,7 @@ data_preprocess:
     - train
     - valid
     - test
-  ordering: NESTED
+  ordering: NESTED  # RING, NESTED, or PLANAR (4 x 3 base faces)
   dtype: float32
   num_processes: 1
   dir_name: Simulation_Preprocessed_${.ordering}_${.dtype}

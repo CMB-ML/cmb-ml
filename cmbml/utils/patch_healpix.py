@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import numpy as np
 import healpy as hp
 
@@ -78,3 +80,62 @@ def make_pixel_index_lut(nside_obs, nside_patches=None):
         lut.append(get_patch_pixels(i, nside_patches, nside_obs))
     lut = np.array(lut)
     return lut
+
+
+@lru_cache(maxsize=2)
+def make_planar_lut(nside):
+    """Return RING indices for the canonical (4*nside, 3*nside) layout.
+
+    The twelve HEALPix base faces follow the D2PS planar arrangement,
+    each rotated by 180 degrees relative to the raw patch layout.
+    The cached LUT is read-only and can be reused across maps.
+    """
+    if not hp.isnsideok(nside, nest=True):
+        raise ValueError(f"Invalid NESTED nside: {nside}")
+
+    regions = (
+        (0, 4, 11),
+        (1, 5, 8),
+        (2, 6, 9),
+        (3, 7, 10),
+    )
+    # Use the same within-face indexing as make_pixel_index_lut, but
+    # convert entire faces to RING indices in vectorized calls.
+    within_face = (
+        np.zeros((1, 1), dtype=np.int64)
+        if nside == 1 else get_nest_order_within_patch(nside)
+    )
+    within_face = np.rot90(within_face, 2)
+    lut = np.empty((4 * nside, 3 * nside), dtype=np.int64)
+
+    for row, faces in enumerate(regions):
+        for col, face in enumerate(faces):
+            nested_face = hp.ring2nest(1, face)
+            nested_indices = nested_face * nside**2 + within_face
+            lut[row*nside:(row+1)*nside, col*nside:(col+1)*nside] = (
+                hp.nest2ring(nside, nested_indices)
+            )
+
+    lut.setflags(write=False)
+    return lut
+
+
+def ring_to_planar(map_data):
+    """Rearrange RING-ordered NumPy maps along the last axis into PLANAR."""
+    m = np.asarray(map_data)
+    nside = hp.npix2nside(m.shape[-1])
+    return m[..., make_planar_lut(nside)]
+
+
+def planar_to_ring(map_data):
+    """Invert PLANAR layout along the last two axes, preserving leading axes."""
+    m = np.asarray(map_data)
+    if m.ndim < 2 or m.shape[-2] % 4:
+        raise ValueError(f"Invalid PLANAR shape: {m.shape}")
+    nside = m.shape[-2] // 4
+    if m.shape[-1] != 3 * nside:
+        raise ValueError(f"Invalid PLANAR shape: {m.shape}")
+    lut = make_planar_lut(nside)
+    out = np.empty((*m.shape[:-2], lut.size), dtype=m.dtype)
+    out[..., lut.ravel()] = m.reshape(out.shape)
+    return out
