@@ -26,10 +26,11 @@ def run_map_common_prep(cfg):
 
     pipeline_context = PipelineContext(cfg, log_maker)
 
-    pipes = [
-        FindPxMapStatisticsExecutor,
-        PreprocessExecutor
-    ]
+    pipes = []
+    if cfg.compute_statistics:
+        pipes.append(FindPxMapStatisticsExecutor)
+    if cfg.preprocess_maps:
+        pipes.append(PreprocessExecutor)
 
     for pipe in pipes:
         pipeline_context.add_pipe(pipe)

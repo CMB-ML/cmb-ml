@@ -45,3 +45,16 @@ data_preprocess:
   dir_name: Simulation_Preprocessed_${.ordering}_${.dtype}
   make_stage_log: True
   top_level_working: True
+
+check_preprocessing:
+  assets_in:
+    scalar_stats: {stage: get_data_stats}
+    cmb_stat: {stage: get_data_stats}
+    obs_stat: {stage: get_data_stats}
+    cmb_map: {stage: data_preprocess}
+    obs_maps: {stage: data_preprocess}
+  # The executor adds the mandatory Train and Valid splits.
+  splits: ${splits.run_inference_on}
+  # Each model pipeline supplies scaling via interpolation of its existing
+  # normalization setting; no independent user-facing setting is needed.
+  make_stage_log: False

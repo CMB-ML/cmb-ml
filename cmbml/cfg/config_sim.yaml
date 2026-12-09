@@ -11,6 +11,10 @@ defaults:
 
 dataset_name: "${map_fields}_${scenario.nside}_${splits.name}_UnifWMAP_Wide"
 working_dir : "Simulation_Working/"
+
+# Independent stages of main_map_common_prep.py.
+compute_statistics: true
+preprocess_maps: true
 hydra:
   run:
     dir        : Logs/${now:%Y-%m-%d-%H-%M-%S}
