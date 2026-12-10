@@ -4,7 +4,8 @@ import logging
 
 from omegaconf import DictConfig
 
-from cmbml.core import BaseStageExecutor
+from cmbml.core import Asset, BaseStageExecutor
+from cmbml.core.asset_handlers import Config, NumpyMap  # Import for typing hints
 
 
 logger = logging.getLogger(__name__)
@@ -13,6 +14,19 @@ logger = logging.getLogger(__name__)
 class CheckPreprocessingExecutor(BaseStageExecutor):
     def __init__(self, cfg: DictConfig) -> None:
         super().__init__(cfg, stage_str="check_preprocessing")
+
+        # Input assets (the check resolves paths without reading contents).
+        self.in_scalar_stats: Asset = self.assets_in["scalar_stats"]
+        self.in_cmb_stat: Asset = self.assets_in["cmb_stat"]
+        self.in_obs_stat: Asset = self.assets_in["obs_stat"]
+        self.in_cmb_map: Asset = self.assets_in["cmb_map"]
+        self.in_obs_maps: Asset = self.assets_in["obs_maps"]
+        in_scalar_stats_handler: Config
+        in_cmb_stat_handler: NumpyMap
+        in_obs_stat_handler: NumpyMap
+        in_cmb_map_handler: NumpyMap
+        in_obs_maps_handler: NumpyMap
+
         self.scaling = self.get_stage_element("scaling")
         if self.scaling not in (
             None, "none", "meanstdv_global", "minmax_global",
@@ -51,12 +65,12 @@ class CheckPreprocessingExecutor(BaseStageExecutor):
         # normalization procedure. Never open or parse the files.
         before = missing_count
         if self.scaling in ("meanstdv_global", "minmax_global"):
-            check(self.assets_in["scalar_stats"])
+            check(self.in_scalar_stats)
         elif self.scaling in ("meanstdv_local", "minmax_local"):
-            check(self.assets_in["cmb_stat"])
+            check(self.in_cmb_stat)
             for freq in self.freqs:
                 with self.name_tracker.set_context("freq", freq):
-                    check(self.assets_in["obs_stat"])
+                    check(self.in_obs_stat)
         if self.scaling in (None, "none"):
             logger.info("No normalization statistics required.")
         elif missing_count == before:
@@ -75,10 +89,10 @@ class CheckPreprocessingExecutor(BaseStageExecutor):
                 # reason to skip prerequisites for model training/inference.
                 for sim in range(split.n_sims):
                     with self.name_tracker.set_context("sim_num", sim):
-                        found = check(self.assets_in["cmb_map"])
+                        found = check(self.in_cmb_map)
                         for freq in self.freqs:
                             with self.name_tracker.set_context("freq", freq):
-                                if not check(self.assets_in["obs_maps"]):
+                                if not check(self.in_obs_maps):
                                     found = False
                         complete += int(found)
             logger.info("  %s: %d/%d simulations (%d missing files)",
