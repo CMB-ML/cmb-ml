@@ -10,7 +10,8 @@ import hydra
 from cmbml.core import PipelineContext, LogMaker
 from cmbml.sim_stats.ex import (
     FindPxMapStatisticsExecutor,
-    PreprocessExecutor
+    PreprocessExecutor,
+    PackMapsExecutor
     )
 
 
@@ -31,6 +32,8 @@ def run_map_common_prep(cfg):
         pipes.append(FindPxMapStatisticsExecutor)
     if cfg.preprocess_maps:
         pipes.append(PreprocessExecutor)
+    if cfg.get("pack_maps", False):
+        pipes.append(PackMapsExecutor)
 
     for pipe in pipes:
         pipeline_context.add_pipe(pipe)

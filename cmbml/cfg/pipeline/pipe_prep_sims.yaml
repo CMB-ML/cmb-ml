@@ -46,6 +46,24 @@ data_preprocess:
   make_stage_log: True
   top_level_working: True
 
+data_pack:
+  assets_in:
+    cmb_map: {stage: make_sims}
+    obs_maps: {stage: make_sims}
+  assets_out:
+    packed_map:
+      handler: NumpyMap
+      path_template: "{root}/{dataset}/{stage}/{split}/{sim}/packed_map.npy"
+    pack_config:
+      handler: Config
+      path_template: "{root}/{dataset}/{stage}/config.yaml"
+  splits: [train, valid, test]
+  num_processes: 1
+  dtype: float32
+  dir_name: Simulation_Preprocessed_NESTED_${.dtype}_Packed
+  make_stage_log: True
+  top_level_working: True
+
 check_preprocessing:
   assets_in:
     scalar_stats: {stage: get_data_stats}

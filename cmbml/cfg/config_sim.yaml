@@ -15,6 +15,7 @@ working_dir : "Simulation_Working/"
 # Independent stages of main_map_common_prep.py.
 compute_statistics: true
 preprocess_maps: true
+pack_maps: false
 hydra:
   run:
     dir        : Logs/${now:%Y-%m-%d-%H-%M-%S}

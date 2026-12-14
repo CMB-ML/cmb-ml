@@ -1,3 +1,4 @@
 from cmbml.sim_stats.stage_executors.A_scale_make import FindPxMapStatisticsExecutor
 from cmbml.sim_stats.stage_executors.B_preprocess import PreprocessExecutor
 from cmbml.sim_stats.stage_executors.C_check_preprocessing import CheckPreprocessingExecutor
+from cmbml.sim_stats.stage_executors.D_pack_maps import PackMapsExecutor
