@@ -78,6 +78,11 @@ class ParamConfigExecutor(BaseStageExecutor):
                 self.out_wmap_config.write(use_alt_path=False, data=these_params)
 
     def get_cosmo_params(self, split) -> Dict[str, List[float]]:
+        fixed = self.cfg.splits[split.name].get("fixed_params")
+        if fixed is not None:
+            if not split.ps_fidu_fixed or split.ps_fidu_planck:
+                raise ValueError("fixed_params requires a fixed CAMB split")
+            return OmegaConf.to_container(fixed, resolve=True)
         if split.ps_fidu_fixed:
             sim_name = "fixed"
         else:

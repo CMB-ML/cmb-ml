@@ -1,0 +1,45 @@
+# The redo uses a separate roster to keep legacy configurations intact.
+defaults:
+  - _self_
+  - multibeam_probes
+name: "2250"
+Train:
+  n_sims: 1000
+Valid:
+  n_sims: 250
+  n_sims_cap: ${n_infer_cap}
+TestVT:
+  n_sims: 200
+  n_sims_cap: ${n_infer_cap}
+TestFP:
+  n_sims: 200
+  n_sims_cap: ${n_infer_cap}
+  ps_fidu_fixed: true
+  # Fixed Planck best fit at pivot 0.002, independent of the training means.
+  # Recompute unlensed TT. Do not import the Planck minimum-theory file.
+  ps_fidu_planck: false
+  fixed_params:
+    ombh2: 0.022383
+    omch2: 0.12011
+    tau: 0.0543
+    As: 2.3431489767401504e-9
+    ns: 0.96605
+    cosmomc_theta: 0.01040909
+    pivot_scalar: 0.002
+TestFW:
+  n_sims: 200
+  n_sims_cap: ${n_infer_cap}
+  ps_fidu_fixed: true
+  # Hinshaw et al. 2013, Table 2, WMAP data column, and Sec. 2.3.1.
+  # https://doi.org/10.1088/0067-0049/208/2/19
+  fixed_params:
+    ombh2: 0.02256
+    omch2: 0.1142
+    tau: 0.0851
+    As: 2.40e-9
+    ns: 0.9710
+    H0: 69.7
+    pivot_scalar: 0.002
+    mnu: 0.0
+    TCMB: 2.72548
+run_inference_on: ${run_inference_on}

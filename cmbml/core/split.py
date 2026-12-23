@@ -13,6 +13,9 @@ class Split:
         if self.n_sims is None:
             # This happens when n_sims_cap is set to null
             self.n_sims = split_cfg.n_sims
+        elif split_cfg.n_sims is not None:
+            # A global inference cap must never extend a shorter split.
+            self.n_sims = min(self.n_sims, split_cfg.n_sims)
         self.ps_fidu_fixed = split_cfg.get("ps_fidu_fixed", False)
         self.ps_fidu_planck = split_cfg.get("ps_fidu_planck", False)
         self.noise_fixed = split_cfg.get("noise_fixed", False)

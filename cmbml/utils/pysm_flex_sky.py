@@ -17,7 +17,6 @@ import toml
 from copy import deepcopy
 import logging
 import warnings
-from numpy import ComplexWarning
 
 
 logger = logging.getLogger(__name__)

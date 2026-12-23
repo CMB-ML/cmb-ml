@@ -41,7 +41,7 @@ class CMBFactory:
         self.map_dist = None
         if cfg.model.sim.cmb.cmb_type == "lensed":
             self.make_cmb = self.make_cmb_lensed
-        elif cfg.model.sim.cmb.cmb_type == "basic":  # Not currently used
+        elif cfg.model.sim.cmb.cmb_type == "basic":
             self.make_cmb = self.make_basic_cmb
         elif cfg.model.sim.cmb.cmb_type == "empty":
             self.make_cmb = self.make_empty_cmb
@@ -140,27 +140,31 @@ class BasicCMB(CMBMap):
 
         :return: function -- CMB maps.
         """
-        synlmax = 8 * self.nside  # this used to be user-defined.
-        data = self.cmb_spectra
-        lmax_cl = len(data[0]) + 1
-        ell = np.arange(int(lmax_cl + 1))
-        synlmax = min(synlmax, ell[-1])
+        synlmax = min(3 * self.nside - 1, int(self.cmb_spectra[0, -1]))
+        alms = self.draw_alms(self.cmb_spectra, self.cmb_seed, synlmax)
+        return np.asarray(hp.alm2map(alms, nside=self.nside, pol=True))
 
-        # Reading input spectra in CAMB format. CAMB outputs l(l+1)/2pi hence the corrections.
-        cl_tt = np.zeros(lmax_cl + 1)
-        cl_tt[2:] = 2 * np.pi * data[1] / (ell[2:] * (ell[2:] + 1))
-        cl_ee = np.zeros(lmax_cl + 1)
-        cl_ee[2:] = 2 * np.pi * data[2] / (ell[2:] * (ell[2:] + 1))
-        cl_bb = np.zeros(lmax_cl + 1)
-        cl_bb[2:] = 2 * np.pi * data[3] / (ell[2:] * (ell[2:] + 1))
-        cl_te = np.zeros(lmax_cl + 1)
-        cl_te[2:] = 2 * np.pi * data[4] / (ell[2:] * (ell[2:] + 1))
+    @staticmethod
+    def spectra_to_cls(spectra, lmax, *, temperature_only=False):
+        """Convert unpacked CAMB D_ell columns, including or omitting L=0,1."""
+        ell = spectra[0]
+        if lmax < 2 or ell[0] not in (0, 1, 2) or ell[-1] < lmax or not np.all(np.diff(ell) == 1):
+            raise ValueError(f"Expected consecutive CAMB multipoles covering 2..{lmax}")
+        use = (ell >= 2) & (ell <= lmax)
+        ls = ell[use]
+        count = 1 if temperature_only else 4
+        cls = np.zeros((count, lmax + 1))
+        cls[:, 2:] = spectra[1:count+1, use] * (2 * np.pi / (ls * (ls + 1)))
+        if not np.isfinite(cls).all() or np.any(cls[0] < 0):
+            raise ValueError("Invalid CAMB spectrum")
+        return cls
 
-        np.random.seed(self.cmb_seed)
-        alms = hp.synalm([cl_tt, cl_ee, cl_bb, cl_te], lmax=synlmax, new=True)
-
-        beam_cut = np.ones(3 * self.nside)
-        for ac in alms:
-            hp.almxfl(ac, beam_cut, inplace=True)
-        cmb = np.array(hp.alm2map(alms, nside=self.nside, pol=True))
-        return cmb
+    @staticmethod
+    def draw_alms(spectra, seed, lmax, *, temperature_only=False):
+        cls = BasicCMB.spectra_to_cls(spectra, lmax, temperature_only=temperature_only)
+        state = np.random.get_state()
+        try:
+            np.random.seed(seed)
+            return hp.synalm(cls[0] if temperature_only else cls, lmax=lmax, new=True)
+        finally:
+            np.random.set_state(state)

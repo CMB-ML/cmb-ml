@@ -74,6 +74,9 @@ class NoiseCorrelatedCore:
 
         # Sample target Cls
         target_cl, tgt_unit = self._sample_target_cls(noise_model, seed)
+        if len(target_cl) <= self.lmax_out:
+            raise ValueError(f"Noise model ends at ell={len(target_cl)-1}, "
+                             f"need ell={self.lmax_out}. Check the cached noise model.")
         if self.half_mission:
             target_cl *= 2
 

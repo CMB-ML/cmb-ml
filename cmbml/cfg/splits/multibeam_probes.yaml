@@ -1,0 +1,67 @@
+# Fixed cosmologies selected from UnifPlanck_Wide
+# 512 scrambled Sobol draws
+# Selection based on first acoustic peak position and height.
+
+# Sobol index: 201 (zero-based)
+# First peak position: 209.80 (7.71 percentile)
+# First peak height: 5722.79 uK^2 (48.93 percentile)
+TestFLeft:
+  ps_fidu_fixed: true
+  n_sims: 100
+  n_sims_cap: ${n_infer_cap}
+  fixed_params:
+    ombh2: 0.023307859200872482
+    omch2: 0.11591711863875388
+    tau: 0.0230457717558369
+    As: 1.8414904564619066e-09
+    ns: 0.9289096270740032
+    cosmomc_theta: 0.010862558230106532
+    pivot_scalar: 0.05
+
+# Sobol index: 444 (zero-based)
+# First peak position: 232.89 (94.82 percentile)
+# First peak height: 5709.35 uK^2 (47.95 percentile)
+TestFRight:
+  ps_fidu_fixed: true
+  n_sims: 100
+  n_sims_cap: ${n_infer_cap}
+  fixed_params:
+    ombh2: 0.020888948412500323
+    omch2: 0.1316141242235899
+    tau: 0.05817254376746714
+    As: 2.3041029704734684e-09
+    ns: 0.9879728333443403
+    cosmomc_theta: 0.009926342517492175
+    pivot_scalar: 0.05
+
+# Sobol index: 166 (zero-based)
+# First peak position: 220.49 (49.90 percentile)
+# First peak height: 4820.57 uK^2 (4.00 percentile)
+TestFLow:
+  ps_fidu_fixed: true
+  n_sims: 100
+  n_sims_cap: ${n_infer_cap}
+  fixed_params:
+    ombh2: 0.023172450424060225
+    omch2: 0.12928532872349024
+    tau: 0.07831569391824304
+    As: 1.8571517145261172e-09
+    ns: 0.9421030443921685
+    cosmomc_theta: 0.010398890575934946
+    pivot_scalar: 0.05
+
+# Sobol index: 395 (zero-based)
+# First peak position: 220.54 (50.68 percentile)
+# First peak height: 6790.76 uK^2 (96.00 percentile)
+TestFHigh:
+  ps_fidu_fixed: true
+  n_sims: 100
+  n_sims_cap: ${n_infer_cap}
+  fixed_params:
+    ombh2: 0.021549519437253476
+    omch2: 0.10966234914958477
+    tau: 0.030174636534042655
+    As: 2.2897846581414344e-09
+    ns: 0.9656694963179528
+    cosmomc_theta: 0.010378488172535599
+    pivot_scalar: 0.05

@@ -1,0 +1,91 @@
+defaults:
+  - config_sim
+  - override splits: multibeam
+  - override model/sim/cmb: planck_cosmo_means_broad
+  - _self_
+
+dataset_name: "${map_fields}_${scenario.nside}_${splits.name}_${model.sim.cmb.param_set_name}_Basic_CRN_v4"
+model:
+  sim:
+    min_obs_beam: 0
+    cmb:
+      cmb_type: basic
+      do_lensing: false
+    noise:
+      do_beam_filter: false
+
+# Disable completed stages to re-render from alms without redrawing the sky.
+stages:
+  theory: true
+  fg_configs: true
+  fixed_fg: true
+  varied_fg: true
+  standardized_cmb: true
+  alms: true
+  noise_setup: true
+  noise: true
+  render: true
+beams: [NoneBeam, Common20p6, Planck, CMBML]
+# Select one branch for main_map_common_prep.py and keep its results isolated.
+analysis_beam: CMBML
+run_inference_on: [TestVT, TestFP, TestFW, TestFLeft, TestFRight, TestFLow, TestFHigh]
+pipeline:
+  make_sims:
+    dir_name: Simulation_${analysis_beam}
+  get_data_stats:
+    dir_name: Simulation_Statistics_${analysis_beam}
+  data_preprocess:
+    dir_name: Simulation_Preprocessed_${analysis_beam}_${.ordering}_${.dtype}
+  data_pack:
+    dir_name: Simulation_Preprocessed_${analysis_beam}_NESTED_${.dtype}_Packed
+  fixed_fg_alms:
+    dir_name: Simulation_D_Alms
+    assets_in: {}
+    assets_out:
+      fixed_fg_alm:
+        handler: NpyHandler
+        path_template: "{root}/{dataset}/{working}{stage}/Fixed/fg_{freq}_alm.npy"
+  varied_fg_alms:
+    dir_name: Simulation_D_Alms
+    splits: [train, valid, test]
+    assets_in:
+      fg_config: {stage: make_fg_configs}
+    assets_out:
+      varied_fg_alm:
+        handler: NpyHandler
+        path_template: "{root}/{dataset}/{working}{stage}/{split}/{sim}/varied_fg_{freq}_alm.npy"
+  standardized_cmb_alms:
+    dir_name: Simulation_D_Alms
+    splits: [train, valid, test]
+    assets_in: {}
+    assets_out:
+      z_alm:
+        handler: NpyHandler
+        path_template: "{root}/{dataset}/{working}{stage}/{split}/{sim}/z_alm.npy"
+  make_alms:
+    dir_name: Simulation_D_Alms
+    splits: [train, valid, test]
+    assets_in:
+      cmb_ps: {stage: make_theory_ps}
+      z_alm: {stage: standardized_cmb_alms}
+    assets_out:
+      cmb_alm:
+        handler: NpyHandler
+        path_template: "{root}/{dataset}/{working}{stage}/{split}/{sim}/cmb_alm.npy"
+  render_beams:
+    dir_name: Simulation
+    splits: [train, valid, test]
+    assets_in:
+      cmb_alm: {stage: make_alms}
+      fixed_fg_alm: {stage: fixed_fg_alms}
+      varied_fg_alm: {stage: varied_fg_alms}
+      noise_maps: {stage: make_noise}
+      planck_deltabandpass: {stage: raw}
+      deltabandpass: {stage: raw}
+    assets_out:
+      obs_maps:
+        handler: HealpyMap
+        path_template: "{root}/{dataset}/{stage}_{beam}/{split}/{sim}/obs_{freq}_map.fits"
+      cmb_map:
+        handler: HealpyMap
+        path_template: "{root}/{dataset}/{stage}_{beam}/{split}/{sim}/cmb_map_fid.fits"

@@ -92,10 +92,12 @@ class CambPowerSpectrum(GenericHandler):
             CMB_unit="muK",
         )
 
-        lens = data.get_lens_potential_cls(
-            lmax=lmax,
-            CMB_unit="muK",
-        )
+        # Do not query uncomputed lensing spectra in a basic CAMB run.
+        # Keep the eight-column file contract for existing readers.
+        if data.Params.DoLensing:
+            lens = data.get_lens_potential_cls(lmax=lmax, CMB_unit="muK")
+        else:
+            lens = np.zeros((lmax + 1, 3))
 
         ell = np.arange(lmax + 1)
 
