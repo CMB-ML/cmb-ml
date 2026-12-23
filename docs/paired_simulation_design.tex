@@ -1,0 +1,83 @@
+% D2PS methods draft. Requires amsmath. Counts describe the planned production design.
+% Verify the final roster, estimator and interval convention before submission.
+\subsection{Matched simulations across cosmologies}
+\label{sec:matched-cosmologies}
+
+We use common random numbers to study the response of the estimator to
+changes in the underlying cosmology. For each test index $i$ we draw a
+foreground realization across the frequency channels, a corresponding
+set of instrumental noise maps, and an independent standardized Gaussian
+harmonic field $z_{\ell m}^{(i)}$. We reuse this triple for every
+cosmology and beam configuration evaluated at index $i$. The stochastic
+foreground parameters, noise and harmonic draws for training and
+validation come from separate random streams. Deterministic foreground
+templates and instrument models are common to all populations.
+
+The variable-theory split (TestVT) draws one cosmology per index.
+TestFP and TestFW use fixed Planck and WMAP9 reference cosmologies,
+respectively. These three splits use all 200 test indices.
+TestFLeft, TestFRight, TestFLow and TestFHigh use the same first 100
+indices. The four additional cosmologies are selected using theoretical
+spectra alone, targeting changes in the position or height of the first
+acoustic peak while holding the other peak property near its median.
+Other features of the theoretical spectra can change simultaneously.
+
+For the unlensed temperature field, let $C_\ell^{(i,s)}$ denote the
+theoretical angular power at test index $i$ in split $s$.
+We draw $z_{\ell 0}^{(i)}$ from a real standard normal distribution.
+For $m>0$ the real and imaginary parts are independent normal variates
+with mean zero and variance $1/2$. Negative orders follow the reality
+condition $z_{\ell,-m}^{(i)}=(-1)^m z_{\ell m}^{(i)*}$. We set
+\begin{equation}
+  a_{\ell m}^{(i,s)} = \sqrt{C_\ell^{(i,s)}}\,z_{\ell m}^{(i)} .
+\end{equation}
+The corresponding full-sky realization spectrum is
+\begin{align}
+  C_{\ell,\mathrm{real}}^{(i,s)}
+  &= C_\ell^{(i,s)} Q_\ell^{(i)}, \\
+  Q_\ell^{(i)}
+  &= \frac{|z_{\ell 0}^{(i)}|^2+
+       2\sum_{m=1}^{\ell}|z_{\ell m}^{(i)}|^2}{2\ell+1}.
+\end{align}
+The random variable $(2\ell+1)Q_\ell^{(i)}$ follows a chi-squared
+distribution with $2\ell+1$ degrees of freedom. Thus the marginal
+cosmic variance of each sky is retained. The fractional fluctuation
+$Q_\ell^{(i)}-1$ is identical across the matched cosmologies.
+For positive powers and $2\leq\ell\leq1280$,
+\begin{equation}
+ \frac{C_{\ell,\mathrm{real}}^{(i,s)}}{C_{\ell,\mathrm{real}}^{(i,t)}}
+ =
+ \frac{C_{\ell}^{(i,s)}}{C_{\ell}^{(i,t)}} .
+\end{equation}
+The same result holds for $D_\ell=\ell(\ell+1)C_\ell/(2\pi)$.
+This identity concerns unbeamed CMB harmonic coefficients.
+Finite-resolution map analysis, masking, foregrounds, noise and model
+predictions can each change the measured ratio.
+
+For frequency $\nu$ and beam configuration $b$, the simulated observation is
+\begin{equation}
+ X_{\nu b}^{(i,s)}
+  = \mathcal S\!\left[
+       B_{\ell,\nu b}\big(a_{\ell m}^{(i,s)}+f_{\ell m,\nu}^{(i)}\big)
+    \right] + n_\nu^{(i)} ,
+\end{equation}
+where $\mathcal S$ denotes synthesis at $N_{\mathrm{side}}=512$.
+Within a channel and beam, subtracting paired observations cancels
+the common foreground and noise terms. The CMB difference still
+depends on the shared Gaussian field. This construction permits a
+controlled test of how recovered peak positions and heights respond
+to changes in theoretical spectra. It also permits reuse of the
+expensive foreground projections and noise simulations.
+
+\paragraph{Paired uncertainty estimates.}
+The 1,000 test split--index combinations represent 200 independent
+random draws conditional on the fixed templates and model parameters.
+For each contrast we restrict all participating splits, methods and
+beams to their common indices. We draw these indices with replacement
+10,000 times, maintaining the matches and recomputing the statistic
+within each resample. Comparisons among TestVT, TestFP and TestFW
+can use all 200 indices. Comparisons involving any of the four peak
+probes use 100. We use the 2.5th and 97.5th percentiles for pointwise
+95\% intervals. For a peak fitted to an ensemble mean we refit the
+peak after averaging within every resample. The intervals quantify
+variation across simulated skies for fixed trained networks.
