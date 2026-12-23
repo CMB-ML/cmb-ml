@@ -1,0 +1,25 @@
+cmb_type           : lensed
+param_set_name     : planck_best_fit_wide
+use_chains         : false
+
+do_lensing: true
+
+camb_params :
+    # Commented out values will not be pulled from the chain and put into the config.
+    # Setting a value to null will get the value from the chain, but not use it when
+    #    making a CMB power spectrum.
+    # Parameter values are listed: https://lambda.gsfc.nasa.gov/product/wmap/dr5/params/lcdm_wmap9.html
+    # H0:        {camb: H0}
+    ombh2:         {mean: 0.02237,   std: 0.00015,  sigma_fac:  10, dist: uniform}
+    omch2:         {mean: 0.1200,    std: 0.0012,   sigma_fac:  10, dist: uniform}
+    tau:           {mean: 0.0544,    std: 0.0073,   sigma_fac:   5, dist: uniform}
+    As:            {mean: 2.100e-9,  std: 0.030e-9, sigma_fac:  10, dist: uniform}
+    ns:            {mean: 0.9649,    std: 0.0042,   sigma_fac:  10, dist: uniform}
+    cosmomc_theta: {mean: 0.0104092, std: 3.1e-6,   sigma_fac: 200, dist: uniform}
+    pivot_scalar:  {value: 0.05}  # WMAP chains default is 0.002, but CAMB default is 0.05
+ell_max            : 8150  # Testing shows no change above ~3.5*nside
+                           # We use 8150 as a default incase we do resolution 2048 maps.
+                           # TODO: Reduce this to 3.5 x nside or exchange with factor parameter
+seed_template_ps   : "{split}_{sim}_cmb_ps"
+seed_template_map  : "{split}_{sim}_cmb_map"
+make_ps_if_absent  : true
